@@ -43,6 +43,19 @@ Crimson dust gathers into a bud, and a red rose opens. "I love you" is written a
 
 Inspired by [a reel by aliyan_baig.ai](https://www.instagram.com/reel/DhQjIyzM9QR/). Written from scratch, with none of the original code.
 
+## A fourth gift: the tulips
+
+**See it live: https://navi-04.github.io/aloo/tulips/**
+
+A portrait made of typed characters. She rains in from the top in black and white, and then red tulips open in colour behind her. It lives in the `tulips` folder and shares nothing with the others.
+
+- **Touch or drag** to ripple the characters.
+- **Pinch or double-tap** to come closer.
+- To change the words at the start, edit the title in `tulips/index.html`.
+- `her.webp` holds the portrait: light and dark on the left, the cut-out shape on the right. `tulips.webp` is the background.
+
+Inspired by [a reel by id.shivansh](https://www.instagram.com/reel/DgZyWo2Rp9u/). Written from scratch, with none of the original code. The tulip photo belongs to its photographer, who published it on DeviantArt.
+
 ## Run it on your computer
 
 The page uses JavaScript modules, so it needs a small web server:

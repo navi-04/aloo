@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Draw the words for the rose</title>
+<style>body { font: 16px system-ui; background: #222; color: #eee; margin: 16px; } canvas { width: 100%; max-width: 1024px; display: block; margin: 16px 0; } a { color: #ff9db0; margin-right: 16px; }</style>
+<p>This draws every phrase from phrases.js into one picture. Save both files next to this page after a change.</p>
+<p><a id="image" download="words.webp">words.webp</a><a id="table" download="words.js">words.js</a></p>
+<canvas id="sheet" width="2048" height="2048"></canvas>
+<script type="module">
+import { PHRASES } from './phrases.js';
+const SIZE = 2048, ROWS = 32, ROW = SIZE / ROWS;
+const ink = sheet.getContext('2d');
+ink.fillStyle = '#000'; ink.fillRect(0, 0, SIZE, SIZE);
+ink.fillStyle = '#fff'; ink.textBaseline = 'alphabetic';
+const face = (px) => `600 ${px}px "Segoe UI", "Nirmala UI", "Leelawadee UI", "Myanmar Text", Ebrima, Gadugi, "Microsoft Himalaya", "Yu Gothic", "Malgun Gothic", "Microsoft YaHei", sans-serif`;
+const GAP = 34;
+// Every line is filled right up, so the picture repeats sideways without a seam.
+const order = PHRASES.map((_, i) => i);
+let seed = 143;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const table = [];
+let bag = [];
+for (let row = 0; row < ROWS; row++) {
+  const line = []; let used = 0;
+  while (true) {
+    if (!bag.length) { bag = [...order]; for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    // take the next phrase that still fits, so nothing is left out for long
+    const fit = bag.findIndex((i) => { const w = width(i); return used + w.wide + GAP <= SIZE && !line.some((l) => PHRASES[l.i].text === PHRASES[i].text); });
+    if (fit < 0) break;
+    const [i] = bag.splice(fit, 1), w = width(i);
+    line.push({ i, ...w }); used += w.wide + GAP;
+    if (SIZE - used < 90) break;
+  }
+  const air = GAP + (SIZE - used) / line.length;
+  let x = air / 2;
+  for (const { i, wide, px } of line) {
+    ink.font = face(px);
+    ink.fillText(PHRASES[i].text, x, row * ROW + ROW * 0.68);
+    table.push([i, row, Math.round(x), Math.round(wide)]);
+    x += wide + air;
+  }
+}
+function width(i) { // tall scripts are drawn a little smaller, so they stay inside their line
+  let px = /[\u0f00-\u0fff]/.test(PHRASES[i].text) ? 54 : 42;
+  ink.font = face(px);
+  let m = ink.measureText(PHRASES[i].text);
+  const tall = Math.max(m.actualBoundingBoxAscent / (ROW * 0.66), m.actualBoundingBoxDescent / (ROW * 0.30));
+  if (tall > 1) { px = Math.floor(px / tall); ink.font = face(px); m = ink.measureText(PHRASES[i].text); }
+  return { wide: m.width, px };
+}
+const code = `// Made by words.html: where each phrase is in words.webp. [phrase, line, left, width]\nexport const LINES = ${ROWS};\nexport const PLACES = ${JSON.stringify(table)};\n`;
+window.result = { code, used: new Set(table.map((t) => t[0])).size, total: PHRASES.length, placed: table.length };
+document.querySelector('#table').href = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+sheet.toBlob((b) => { document.querySelector('#image').href = URL.createObjectURL(b); const r = new FileReader(); r.onload = () => { window.picture = r.result; }; r.readAsDataURL(b); }, 'image/webp', 0.82);
+</script>
+</html>

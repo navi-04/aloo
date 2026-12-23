@@ -30,6 +30,19 @@ A bouquet of lilies and roses drawn entirely with words. The roses are written w
 
 Inspired by [a reel by diamondart.dev](https://www.instagram.com/reel/DhCXpo8tAAj/). Written from scratch, with none of the original code.
 
+## A third gift: the rose
+
+**See it live: https://navi-04.github.io/aloo/rose/**
+
+Crimson dust gathers into a bud, and a red rose opens. "I love you" is written across its petals in 143 languages. It lives in the `rose` folder and shares nothing with the other two.
+
+- **Tap a petal** to see which language you touched.
+- **Pinch or double-tap** to come close enough to read the words.
+- **Drag** to turn the rose, or to move around while zoomed in.
+- To change a phrase, edit `rose/phrases.js`. Then open `rose/words.html` in a browser, download the two files it offers, and put them in the `rose` folder. The number in the title follows the list by itself.
+
+Inspired by [a reel by aliyan_baig.ai](https://www.instagram.com/reel/DhQjIyzM9QR/). Written from scratch, with none of the original code.
+
 ## Run it on your computer
 
 The page uses JavaScript modules, so it needs a small web server:

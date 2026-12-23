@@ -12,7 +12,8 @@ Everything is drawn live in the browser with WebGL 2. There are no images, 3D mo
 
 - **Click the first screen** to open the lake.
 - **Tap the ice** to grow a flower there.
-- **Replay** puts the lake back to sleep and starts again.
+- **Drag** sideways to look around.
+- **Replay** appears once every flower is open. It puts the lake back to sleep and starts again.
 - Add `?t=20` to the address to freeze the picture 20 seconds in, for example to save a wallpaper. This skips the first screen.
 
 If your system asks for reduced motion, the lake opens as a still picture. Replay still plays it.

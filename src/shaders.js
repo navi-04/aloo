@@ -144,11 +144,54 @@ void main() {
   o = c;
 }`;
 
+// ---- The ice itself. It never changes, so it is drawn once per window size
+// into two pictures laid out like the screen: sideways angle by depth.
+export const ICE = HEAD + NOISE + `
+in vec2 vUV; out vec4 o;
+uniform float uWide, uDeep, uPart;
+// Distance to the nearest edge between Voronoi cells: the ice plates.
+float plates(vec2 p) {
+  vec2 i = floor(p), f = fract(p), near = vec2(0), cell = vec2(0);
+  float best = 9.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(x, y), r = g + 0.1 + 0.8 * hash2(i + g) - f;
+    float d = dot(r, r);
+    if (d < best) { best = d; near = r; cell = g; }
+  }
+  best = 9.0;
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+    vec2 g = cell + vec2(x, y), r = g + 0.1 + 0.8 * hash2(i + g) - f;
+    vec2 e = r - near;
+    if (dot(e, e) > 1e-5) best = min(best, dot(0.5 * (near + r), normalize(e)));
+  }
+  return best;
+}
+void main() {
+  float down = max(vUV.y * uDeep, 0.0005), z = H / down;
+  vec2 w = vec2((vUV.x * 2.0 - 1.0) * uWide * z, z);
+  if (uPart > 0.5) {
+    float frost = smoothstep(0.50, 0.80, fbm(w * vec2(0.7, 1.4) + 3.0));
+    o = vec4(fbm(w * vec2(2.6, 1.5)), fbm(w * vec2(2.2, 1.7) + 19.0),
+             frost * (0.35 + 0.65 * noise(w * 24.0)), 1);
+    return;
+  }
+  vec2 q = w + (vec2(fbm(w * 2.3), fbm(w * 2.3 + 31.0)) - 0.47) * 0.42
+         + (vec2(noise(w * 9.0), noise(w * 9.0 + 5.0)) - 0.5) * 0.018;
+  float d1 = plates(q * 0.85) / 0.85, d2 = plates(q * 2.1 + 7.0) / 2.1;
+  float soft = z * z / H * 1.3 * uT / uRes.y;
+  float w1 = 0.0024, k1 = smoothstep(w1 + soft * 1.6, 0.0, d1) * w1 / (w1 + soft * 0.35);
+  float k2 = smoothstep(0.002 + soft * 1.6, 0.0, d2) * 0.002 / (0.002 + soft * 0.35);
+  float some = smoothstep(0.42, 0.62, noise(w * 1.3 + 8.0));
+  float lines = k1 * (0.35 + 0.65 * noise(w * 1.7 + 4.0)) + k2 * some * 0.5;
+  float halo = exp(-d1 * 16.0) * 0.050 + exp(-d2 * 26.0) * some * 0.026;
+  o = vec4(sqrt(lines / 1.5), halo / 0.08, noise(w * 2.0), noise(w * 3.0));
+}`;
+
 // ---- Sky and frozen lake, put together.
 export const SCENE = HEAD + NOISE + `
 in vec2 vUV; out vec4 o;
-uniform sampler2D uSky, uLand;
-uniform float uTop, uLandTop;
+uniform sampler2D uSky, uLand, uCrack, uSkin;
+uniform float uTop, uLandTop, uWide, uDeep;
 uniform vec3 uTap;
 const vec2 MAIN = vec2(0.0, 4.0);
 
@@ -183,23 +226,6 @@ vec3 above(vec2 p, float starry) {
   c += vec3(0.85, 0.32, 0.08) * flick * (0.34 * exp(-length(q) * 48.0) + 0.09 * exp(-length(q) * 14.0));
   return c;
 }
-// Distance to the nearest edge between Voronoi cells: the ice plates.
-float plates(vec2 p) {
-  vec2 i = floor(p), f = fract(p), near = vec2(0), cell = vec2(0);
-  float best = 9.0;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-    vec2 g = vec2(x, y), r = g + 0.1 + 0.8 * hash2(i + g) - f;
-    float d = dot(r, r);
-    if (d < best) { best = d; near = r; cell = g; }
-  }
-  best = 9.0;
-  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
-    vec2 g = cell + vec2(x, y), r = g + 0.1 + 0.8 * hash2(i + g) - f;
-    vec2 e = r - near;
-    if (dot(e, e) > 1e-5) best = min(best, dot(0.5 * (near + r), normalize(e)));
-  }
-  return best;
-}
 void main() {
   vec2 ndc = vUV * 2.0 - 1.0;
   float sx = ndc.x * uT * uAspect, sy = (ndc.y - uShift) * uT;
@@ -208,37 +234,28 @@ void main() {
   float down = -sy, z = H / down;
   vec2 w = vec2(uCam + sx * z, z);
   float far = exp(-max(z - 3.0, 0.0) * 0.13);
-  float bump = fbm(w * vec2(2.6, 1.5));
-  vec2 wob = (vec2(bump, fbm(w * vec2(2.2, 1.7) + 19.0)) - 0.47) * vec2(0.05, 0.11) * min(1.0, down * 3.0);
+  vec2 at = vec2((sx + uCam / z) / uWide * 0.5 + 0.5, down / uDeep);
+  vec4 crack = texture(uCrack, at), skin = texture(uSkin, at);
+  float bump = skin.x;
+  vec2 wob = (skin.xy - 0.47) * vec2(0.05, 0.11) * min(1.0, down * 3.0);
   vec3 mirror = above(vec2(sx + wob.x, max(down * 1.02 + wob.y, 0.001)), 0.25);
   float graze = pow(1.0 - down / sqrt(1.0 + down * down), 3.0);
   vec3 c = vec3(0.004, 0.009, 0.022) + vec3(0.006, 0.018, 0.032) * bump;
   c += mirror * mix(0.10, 0.62, graze);
-
-  // frost blown over the surface
-  float frost = smoothstep(0.50, 0.80, fbm(w * vec2(0.7, 1.4) + 3.0));
-  c += vec3(0.030, 0.062, 0.088) * frost * (0.35 + 0.65 * noise(w * 24.0)) * far;
+  c += vec3(0.030, 0.062, 0.088) * skin.z * far; // frost
 
   // cracks: they run outward from the flower, brightest at the moving tip
-  vec2 q = w + (vec2(fbm(w * 2.3), fbm(w * 2.3 + 31.0)) - 0.47) * 0.42
-         + (vec2(noise(w * 9.0), noise(w * 9.0 + 5.0)) - 0.5) * 0.018;
-  float d1 = plates(q * 0.85) / 0.85, d2 = plates(q * 2.1 + 7.0) / 2.1;
-  float soft = z * z / H * 1.3 * uT / uRes.y;
-  float w1 = 0.0024, k1 = smoothstep(w1 + soft * 1.6, 0.0, d1) * w1 / (w1 + soft * 0.35);
-  float k2 = smoothstep(0.002 + soft * 1.6, 0.0, d2) * 0.002 / (0.002 + soft * 0.35);
-  float some = smoothstep(0.42, 0.62, noise(w * 1.3 + 8.0));
   vec2 m = w - MAIN; float r = length(m);
-  float run = r + (noise(w * 2.0) - 0.5) * 1.1;
+  float run = r + (crack.z - 0.5) * 1.1;
   float tip = (uTime - 0.8) * 1.25;
   float open = smoothstep(tip, tip - 0.8, run);
   float spark = exp(-abs(run - tip + 0.35) * 3.0) * smoothstep(14.0, 6.0, tip);
   float age = uTime - uTap.z, ring = 0.0;
   if (age > 0.0 && age < 5.0) {
-    float tr = length(w - uTap.xy) + (noise(w * 3.0) - 0.5) * 0.4;
+    float tr = length(w - uTap.xy) + (crack.w - 0.5) * 0.4;
     ring = exp(-abs(tr - age * 1.1) * 5.0) * exp(-age * 0.9);
   }
-  float lines = k1 * (0.35 + 0.65 * noise(w * 1.7 + 4.0)) + k2 * some * 0.5;
-  float halo = exp(-d1 * 16.0) * 0.050 + exp(-d2 * 26.0) * some * 0.026;
+  float lines = crack.x * crack.x * 1.5, halo = crack.y * 0.08;
   float power = open * (0.55 + 0.75 * exp(-r * 0.55) + 2.6 * spark) + ring * 3.0;
   c += vec3(0.20, 0.62, 0.86) * (lines + halo) * power * far;
 
@@ -420,7 +437,7 @@ void main() {
   c = c * (1.0 + c * 0.16) / (1.0 + c * 0.62);
   vec2 q = vUV - vec2(0.5, 0.55);
   c *= 1.0 - 0.75 * dot(q, q);
-  c *= mix(0.45, 1.0, smoothstep(0.0, 0.34, vUV.y));
+  c *= mix(0.72, 1.0, smoothstep(0.0, 0.25, vUV.y));
   c = pow(max(c, 0.0), vec3(0.80, 0.79, 0.77));
   c *= smoothstep(0.0, 1.6, uTime);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 313.0) - 0.5) * 0.014;

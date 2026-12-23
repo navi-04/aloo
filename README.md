@@ -10,12 +10,12 @@ Everything is drawn live in the browser with WebGL 2. There are no images, 3D mo
 
 ## Controls
 
+- **Click the first screen** to open the lake.
 - **Tap the ice** to grow a flower there.
 - **Replay** puts the lake back to sleep and starts again.
-- **Code** shows or hides the source scrolling at the bottom.
-- Add `?t=20` to the address to freeze the picture 20 seconds in, for example to save a wallpaper.
+- Add `?t=20` to the address to freeze the picture 20 seconds in, for example to save a wallpaper. This skips the first screen.
 
-If your system asks for reduced motion, the page opens as a still picture. Replay still plays it.
+If your system asks for reduced motion, the lake opens as a still picture. Replay still plays it.
 
 ## Run it on your computer
 
@@ -34,7 +34,6 @@ Then open http://localhost:8000.
 | `src/garden.js` | Where each flower stands and how its petals are shaped |
 | `src/shaders.js` | Sky, mountains, ice, petals, snow and light (GLSL) |
 | `src/main.js` | Drawing, timing, taps and automatic quality |
-| `src/code.js` | The scrolling source at the bottom |
 
 ## Credit
 

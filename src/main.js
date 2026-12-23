@@ -1,9 +1,9 @@
 import * as GLSL from './shaders.js';
 import { field, pack, random } from './garden.js';
-import { startCode } from './code.js';
 
 const canvas = document.querySelector('#lake');
 const replay = document.querySelector('#replay');
+const intro = document.querySelector('#intro');
 const query = new URLSearchParams(location.search);
 // ?t=20 shows one frozen moment. Handy for wallpapers and for testing.
 const frozen = query.has('t') ? Math.max(0, Number(query.get('t')) || 0) : null;
@@ -50,7 +50,7 @@ function run() {
   const landTop = 0.36;
   const tap = [0, 0, -99];
   let time = frozen ?? (calm ? AWAKE : 0), last = 0, lean = 0, leanTo = 0;
-  let playing = frozen === null && !calm;
+  let playing = false; // the first screen starts it
 
   // Draws a little larger than the screen where it can: that smooths the petal edges.
   function resize() {
@@ -178,9 +178,23 @@ function run() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); playing = false; });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 
-  if (playing) requestAnimationFrame(frame); else still();
+  still(); // builds everything now, so the click opens without a pause
   document.body.classList.add('ready');
-  startCode(playing);
+  const reveal = () => { intro.hidden = true; };
+  function open() {
+    if (intro.classList.contains('gone')) return;
+    intro.classList.add('gone');
+    setTimeout(reveal, calm ? 0 : 1100);
+    canvas.inert = false;
+    replay.parentElement.hidden = false;
+    if (!calm) { playing = true; last = 0; requestAnimationFrame(frame); }
+  }
+  intro.addEventListener('click', open);
+  if (frozen !== null) {
+    reveal();
+    canvas.inert = false;
+    replay.parentElement.hidden = false;
+  }
 
   // ---- small WebGL helpers
   function program(vs, fs) {

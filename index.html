@@ -3,12 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ice Bloom</title>
-<meta name="description" content="Flowers that only bloom on ice. A frozen lake wakes up under the northern lights, drawn live with code.">
+<title>For you, aloo</title>
 <meta name="theme-color" content="#03060d">
-<meta property="og:title" content="Ice Bloom">
-<meta property="og:description" content="Flowers that only bloom on ice, drawn live with code.">
-<meta property="og:image" content="https://navi-04.github.io/aloo/preview.jpg">
+<meta property="og:title" content="I got something for you aloo">
+<meta property="og:description" content="click to see it">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%238fd0f5' stroke='%23dff4ff'><path d='M16 28C6 24 6 14 16 4c10 10 10 20 0 24z'/><path d='M16 28C4 28 2 20 2 13c8 1 13 6 14 15zM16 28c12 0 14-8 14-15-8 1-13 6-14 15z' opacity='.75'/></g></svg>">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="src/shaders.js">
@@ -16,13 +14,14 @@
 <script type="module" src="src/main.js"></script>
 </head>
 <body>
-<canvas id="lake" role="img" aria-label="A frozen lake at night under green northern lights. Cracks spread through the ice and a field of translucent ice flowers opens, each glowing pink at its heart. A small cabin is lit on the far shore."></canvas>
-<div id="code" aria-hidden="true"><pre></pre></div>
-<nav aria-label="Controls">
-  <button id="toggle" type="button" aria-pressed="true">Code</button>
+<canvas id="lake" inert role="img" aria-label="A frozen lake at night under green northern lights. Cracks spread through the ice and a field of translucent ice flowers opens, each glowing pink at its heart. A small cabin is lit on the far shore."></canvas>
+<nav aria-label="Controls" hidden>
   <button id="replay" type="button">Replay</button>
 </nav>
-<footer>Tap the ice to grow a flower. Inspired by <a href="https://www.instagram.com/reel/DhQVowhgKoW/" rel="noopener">Koinox</a></footer>
+<button id="intro" type="button">
+  <span class="hello">I got something for you aloo</span>
+  <span class="open">click to see it</span>
+</button>
 <p id="sorry">This picture is drawn with WebGL 2, which this browser does not offer. Try a current version of Chrome, Edge, Firefox or Safari.</p>
 </body>
 </html>

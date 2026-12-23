@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you, aloo</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="For you, aloo">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23f0508c' stroke='%23ffe6ee'><path d='M16 17C10 12 11 5 16 1c5 4 6 11 0 16z'/><path d='M16 17c-2-8-9-10-14-7 1 6 7 10 14 7zM16 17c2-8 9-10 14-7-1 6-7 10-14 7zM16 17c-7 1-10 7-8 13 6-1 10-7 8-13zM16 17c7 1 10 7 8 13-6-1-10-7-8-13z'/></g><circle cx='16' cy='16' r='2.5' fill='%23f08a24'/></svg>">
+<style>
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; background: #000; color: #f6d9e0;
+    overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    font: 16px/1.4 system-ui, "Segoe UI", sans-serif;
+  }
+  #flowers { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #flowers:active { cursor: grabbing; }
+  #sorry { display: none; position: fixed; inset: 0; margin: 0; padding: 24px; place-content: center; text-align: center; }
+  .unsupported #sorry { display: grid; }
+  .unsupported #flowers { display: none; }
+</style>
+<link rel="modulepreload" href="shaders.js?v=1">
+<link rel="modulepreload" href="flowers.js?v=1">
+<script type="module" src="main.js?v=1"></script>
+</head>
+<body>
+<canvas id="flowers" role="img" aria-label="A bouquet of pink lilies and cream and blush roses, wrapped in pink paper with a white ribbon, with a blue butterfly beside it. The whole picture is written with small letters: rose, lily, bloom and paper."></canvas>
+<p id="sorry">These flowers are drawn with WebGL 2, which this browser does not offer. Try a current version of Chrome, Edge, Firefox or Safari.</p>
+</body>
+</html>

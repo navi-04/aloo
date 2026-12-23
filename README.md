@@ -18,6 +18,18 @@ Everything is drawn live in the browser with WebGL 2. There are no images, 3D mo
 
 If your system asks for reduced motion, the lake opens as a still picture. Replay still plays it.
 
+## A second gift: the bouquet
+
+**See it live: https://navi-04.github.io/aloo/bouquet/**
+
+A bouquet of lilies and roses drawn entirely with words. The roses are written with "rose", the lilies with "lily & bloom", the wrapping with "paper", the butterfly with "morpho & fly" and the ribbon with "aloo". It lives in the `bouquet` folder and shares nothing with the lake.
+
+- **Pinch or double-tap** to come close enough to read the words.
+- **Drag** to turn the flowers, or to move around while zoomed in.
+- To change the words, edit `WORDS` at the top of `bouquet/main.js`.
+
+Inspired by [a reel by diamondart.dev](https://www.instagram.com/reel/DhCXpo8tAAj/). Written from scratch, with none of the original code.
+
 ## Run it on your computer
 
 The page uses JavaScript modules, so it needs a small web server:

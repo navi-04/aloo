@@ -1,0 +1,46 @@
+:root { color-scheme: dark; --ice: #cfe9f7; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #03060d; }
+body { font: 14px/1.4 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; color: var(--ice); }
+
+#lake {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; cursor: crosshair; touch-action: manipulation;
+}
+
+#code {
+  position: fixed; left: 0; right: 0; bottom: 34px; height: 25vh; height: 25svh;
+  padding: 0 max(20px, calc(50vw - 380px)); overflow: hidden; pointer-events: none;
+  opacity: .5; transition: opacity .6s;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 45%, transparent 96%);
+  mask-image: linear-gradient(transparent, #000 32%, #000 45%, transparent 96%);
+}
+#code pre { position: relative; top: 34%; font: inherit; font-size: clamp(10px, 1.55vh, 14px); transition: transform .5s ease; }
+#code .now { background: linear-gradient(90deg, transparent, #3f7fb84d 20%, #3f7fb84d 70%, transparent); color: #fff; }
+#code .key { color: #a9b4ff; } #code .num { color: #ffd59a; }
+#code .text { color: #9fe3c4; } #code .note { color: #7f9bb0; }
+.no-code #code { opacity: 0; }
+
+nav {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top));
+  display: flex; gap: 8px;
+}
+button {
+  font: inherit; font-size: 13px; color: var(--ice); cursor: pointer;
+  min-height: 40px; padding: 0 14px; border-radius: 6px;
+  background: #07121f8c; border: 1px solid #9fcbe333;
+}
+button:hover { background: #12304a; border-color: #9fcbe380; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffb59e; outline-offset: 2px; }
+button[aria-pressed="false"] { color: #8fa9ba; }
+
+footer {
+  position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom));
+  text-align: center; font-size: 12px; color: #8fb0c4; pointer-events: none;
+}
+footer a { color: inherit; pointer-events: auto; }
+
+#sorry { display: none; position: fixed; inset: 0; place-content: center; padding: 24px; text-align: center; }
+.unsupported #sorry { display: grid; }
+.unsupported :is(nav, #code, #lake) { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
